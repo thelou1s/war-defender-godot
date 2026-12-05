@@ -1,0 +1,15 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+# export artefacts
+/build/
+/export/
+*.pck
+*.zip
+
+# macOS
+.DS_Store
+
+# Local-only copy of the CJK font used by the HUD (Apple system font, not redistributable).
+# Re-create it with: tools/fetch_font.sh
+/assets/fonts/cjk.ttc
