@@ -24,7 +24,9 @@ signal toast(text: String)
 
 enum { PH_BOOT, PH_BUILD, PH_BATTLE, PH_CLEAR, PH_CRUMBLE, PH_RISE, PH_DEAD }
 
-var world: Node3D
+var view_px := Vector2(720, 450)
+var view_scale := Vector2(2, 2)
+var world: Node
 var board_root: Node3D
 var towers_root: Node3D
 var mobs_root: Node3D
@@ -71,7 +73,7 @@ var leaked := 0
 
 var _monster_rng: WarRng
 
-func attach(p_world: Node3D, p_board_root: Node3D, p_towers_root: Node3D, p_mobs_root: Node3D, p_fx_root: Node3D, p_cam: Camera3D) -> void:
+func attach(p_world: Node, p_board_root: Node3D, p_towers_root: Node3D, p_mobs_root: Node3D, p_fx_root: Node3D, p_cam: Camera3D) -> void:
 	world = p_world
 	board_root = p_board_root
 	towers_root = p_towers_root
@@ -1008,8 +1010,9 @@ func _shake(a: float) -> void:
 func pick_pad(screen_pos: Vector2) -> int:
 	if cam == null or layout == null:
 		return -1
-	var from: Vector3 = cam.project_ray_origin(screen_pos)
-	var dir: Vector3 = cam.project_ray_normal(screen_pos)
+	var vp := Vector2(screen_pos.x / maxf(view_scale.x, 0.001), screen_pos.y / maxf(view_scale.y, 0.001))
+	var from: Vector3 = cam.project_ray_origin(vp)
+	var dir: Vector3 = cam.project_ray_normal(vp)
 	if absf(dir.y) < 0.0001:
 		return -1
 	if dir.y >= 0.0:

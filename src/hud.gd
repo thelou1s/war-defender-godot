@@ -359,7 +359,7 @@ func _draw_pad_menu() -> void:
 		return
 	var pd: Dictionary = G.layout.pads[G.selected_pad]
 	var wp: Vector3 = pd["pos"]
-	var sp: Vector2 = G.cam.unproject_position(wp + Vector3(0, 1.15, 0))
+	var sp: Vector2 = G.cam.unproject_position(wp + Vector3(0, 1.15, 0)) * G.view_scale
 	var tw = G.selected_tower
 	if tw == null:
 		_menu_build(sp)
@@ -557,7 +557,7 @@ func _draw_monster_bars() -> void:
 		if f >= 0.999:
 			continue
 		var p: Vector3 = m.node.global_position + Vector3(0, float(m.def.get("hitH", 1.4)) + 0.35, 0)
-		var sp: Vector2 = G.cam.unproject_position(p)
+		var sp: Vector2 = G.cam.unproject_position(p) * G.view_scale
 		var w: float = (60.0 if m.def.get("boss", false) else 15.0) * pix
 		var h: float = (3.0 if m.def.get("boss", false) else 1.6) * pix
 		var x := roundf(sp.x - w * 0.5)

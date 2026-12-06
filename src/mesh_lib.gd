@@ -6,10 +6,19 @@ var verts: Array[Vector3] = []
 var norms: Array[Vector3] = []
 var cols: Array[Color] = []
 var idx: Array[int] = []
+# per-vertex wind weight: baked from height above `sway_origin`, scaled by
+# `sway_mul`. Written into UV2.x so one shader can sway the whole prop batch.
+var sw: Array[float] = []
+var sway_origin := 0.0
+var sway_ref := 2.0
+var sway_mul := 0.0
+var use_sway := false
 
 static var _mat: StandardMaterial3D
 
-static func flat_mat() -> StandardMaterial3D:
+static func flat_mat() -> Material:
+	if WarDetail != null and WarDetail.material() != null:
+		return WarDetail.material()
 	if _mat == null:
 		var m := StandardMaterial3D.new()
 		m.vertex_color_use_as_albedo = true
@@ -25,6 +34,7 @@ func clear() -> void:
 	norms.clear()
 	cols.clear()
 	idx.clear()
+	sw.clear()
 
 func is_empty() -> bool:
 	return idx.is_empty()
@@ -33,7 +43,23 @@ func _v(p: Vector3, n: Vector3, c: Color) -> int:
 	verts.append(p)
 	norms.append(n)
 	cols.append(c)
+	if use_sway:
+		sw.append(clampf((p.y - sway_origin) / maxf(sway_ref, 0.001), 0.0, 1.0) * sway_mul)
+	else:
+		sw.append(0.0)
 	return verts.size() - 1
+
+## Marks where wind starts for the props being added and how hard they bend.
+func wind_from(origin_y: float, ref_h: float, mul: float) -> void:
+	use_sway = true
+	sway_origin = origin_y
+	sway_ref = ref_h
+	sway_mul = mul
+
+## A double-sided quad strip segment (willow / palm foliage).
+func ribbon(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
+	quad(a, b, c, d, col)
+	quad(a, d, c, b, col)
 
 func tri(a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
 	var n := (c - a).cross(b - a)
@@ -191,6 +217,12 @@ func commit(mesh: ArrayMesh = null) -> ArrayMesh:
 	arr[Mesh.ARRAY_NORMAL] = PackedVector3Array(norms)
 	arr[Mesh.ARRAY_COLOR] = PackedColorArray(cols)
 	arr[Mesh.ARRAY_INDEX] = PackedInt32Array(idx)
+	if use_sway:
+		var uv2 := PackedVector2Array()
+		uv2.resize(sw.size())
+		for i in sw.size():
+			uv2[i] = Vector2(sw[i], 0.0)
+		arr[Mesh.ARRAY_TEX_UV2] = uv2
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	mesh.surface_set_material(mesh.get_surface_count() - 1, flat_mat())
 	return mesh
