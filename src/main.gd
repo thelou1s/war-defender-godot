@@ -2,6 +2,7 @@ extends Node3D
 ## Entry point: assembles the world, camera, HUD and drives the camera.
 
 const CameraRig := preload("res://src/camera_rig.gd")
+const RenderStack := preload("res://src/render_stack.gd")
 const PostFx := preload("res://src/post_fx.gd")
 const HudScript := preload("res://src/hud.gd")
 const Geo := preload("res://src/mesh_lib.gd")
@@ -14,6 +15,7 @@ var towers_root: Node3D
 var mobs_root: Node3D
 var fx_root: Node3D
 var hud: CanvasLayer
+var stack: Node
 
 var sel_ring: MeshInstance3D
 var hover_ring: MeshInstance3D
@@ -23,6 +25,11 @@ var hover_pad := -1
 var start_seed := 20260405
 
 func _ready() -> void:
+	# Low-resolution world pass + display-space grade; the HUD stays full-res.
+	stack = RenderStack.new()
+	stack.name = "Stack"
+	add_child(stack)
+
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
@@ -33,24 +40,24 @@ func _ready() -> void:
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	var we := WorldEnvironment.new()
 	we.environment = e
-	add_child(we)
+	stack.view.add_child(we)
 
 	board_root = Node3D.new()
 	board_root.name = "Board"
-	add_child(board_root)
+	stack.view.add_child(board_root)
 	towers_root = Node3D.new()
 	towers_root.name = "Towers"
-	add_child(towers_root)
+	stack.view.add_child(towers_root)
 	mobs_root = Node3D.new()
 	mobs_root.name = "Monsters"
-	add_child(mobs_root)
+	stack.view.add_child(mobs_root)
 	fx_root = Node3D.new()
 	fx_root.name = "Fx"
-	add_child(fx_root)
+	stack.view.add_child(fx_root)
 
 	cam = CameraRig.new()
 	cam.name = "Cam"
-	add_child(cam)
+	stack.view.add_child(cam)
 
 	var post := PostFx.new()
 	add_child(post)
@@ -64,7 +71,9 @@ func _ready() -> void:
 	hover_ring = _make_ring(ring_in_mat)
 
 	G = get_node("/root/G")
-	G.attach(self, board_root, towers_root, mobs_root, fx_root, cam)
+	G.attach(stack.view, board_root, towers_root, mobs_root, fx_root, cam)
+	G.view_px = stack.size_px
+	G.view_scale = stack.scale
 	G.new_game(start_seed)
 
 func _ring_material(col: Color) -> StandardMaterial3D:
@@ -85,12 +94,14 @@ func _make_ring(mat: StandardMaterial3D) -> MeshInstance3D:
 	mi.material_override = mat
 	mi.visible = false
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
+	stack.view.add_child(mi)
 	return mi
 
 func _process(dt: float) -> void:
 	if G == null or G.layout == null:
 		return
+	G.view_px = stack.size_px
+	G.view_scale = stack.scale
 	var focus: Vector3 = G.board_focus()
 	focus.x = clampf(focus.x, -5.5, 5.5)
 	focus.z = clampf(focus.z, -5.5, 5.5)
