@@ -26,6 +26,7 @@ var _stage: Node3D
 var _ember_geo: Geo = null
 var _teal_geo: Geo = null
 var _wind_mat: ShaderMaterial = null
+var CxCount := 0
 var _puddles: Array = []
 
 func build(p_layout: WarLayout, p_biome: Dictionary, level: int) -> void:
@@ -120,6 +121,12 @@ func _setup_lights() -> void:
 	fill.shadow_enabled = false
 	fill.look_at_from_position(Vector3(-mp.x, mp.y * 0.5, mp.z * 0.6), Vector3.ZERO, Vector3.UP)
 	add_child(fill)
+
+	# Step 2: the measured light rig (codex war_scene.lights_for). The second
+	# directional light needs the Forward+ renderer; on Mobile it is dropped.
+	WarCxLight.enabled = OS.has_environment("WD_CXLIGHTS")
+	if WarCxLight.enabled:
+		WarCxLight.apply(env.environment, moon, fill, String(biome.get("key", "ashen")))
 
 # -------------------------------------------------------------- terrain ----
 
@@ -411,7 +418,20 @@ func _build_props() -> void:
 			if p.distance_to(Vector2(L.gate.x, L.gate.z)) < 3.2:
 				continue
 			var h := rng.range(hmin, hmax)
-			_tree(g, kind, Vector3(p.x, L.height(p.x, p.y), p.y), h)
+			var base := Vector3(p.x, L.height(p.x, p.y), p.y)
+			if WarCxProp.enabled and WarCxProp.supported(kind):
+				# Step 3: the exact PROP geometry from the measured port
+				var mesh := WarCxProp.build(kind, int(base.x * 131.0 + base.z * 977.0), h)
+				if mesh != null:
+					var mi := MeshInstance3D.new()
+					mi.mesh = mesh
+					mi.material_override = _wind_material()
+					mi.position = base
+					mi.rotation.y = rng.range(0.0, TAU)
+					_stage.add_child(mi)
+					CxCount += 1
+			else:
+				_tree(g, kind, base, h)
 			placed += 1
 	var stumps: int = int(biome.get("stumps", 4))
 	for i in stumps:
