@@ -69,6 +69,7 @@ func build(p_layout, p_biome: Dictionary, level: int) -> void:
 ## 370 scatter/dress records, all from the measured `CxField`. Mirrors the recipe
 ## in the codex project's src/war_view.gd:30-120 (which the metric loop validated).
 func _build_measured() -> void:
+	var t0 := Time.get_ticks_msec()
 	var f: CxField = L.field
 	var key := String(f.bio.get("key", "ashen"))
 	CxGfx.emis_scale = 1.0
@@ -121,7 +122,9 @@ func _build_measured() -> void:
 		wmat.set_shader_parameter("water_glow", CxGfx.water_glow)
 		wmi.material_override = wmat
 		_stage.add_child(wmi)
-	print("B2 terrain=%d props=%d struct=%d water=%d" % [S.pos.size(), P.pos.size() if P else 0, f.struct_soup.pos.size() if f.struct_soup else 0, W.pos.size()])
+	print("B2 build_ms=%d terrain=%d props=%d struct=%d water=%d" % [
+		Time.get_ticks_msec() - t0, S.pos.size(), P.pos.size() if P else 0,
+		f.struct_soup.pos.size() if f.struct_soup else 0, W.pos.size()])
 
 func clear() -> void:
 	if _stage != null:
