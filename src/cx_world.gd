@@ -13,6 +13,8 @@ const BH := 18.0
 const PAD_R := 0.95
 
 var field: CxField = null
+static var last_key := "ashen"
+static var last_index := 0
 var biome: Dictionary = {}
 var biome_index := 0
 var seed_value := 0
@@ -36,6 +38,8 @@ func _init(p_seed := 1235, p_biome: Dictionary = {}) -> void:
 
 func _generate() -> void:
 	field = CxField.build(seed_value, biome_index)
+	CxWorld.last_key = String(field.bio.get("key", "ashen"))
+	CxWorld.last_index = biome_index
 	var lay: Dictionary = field.lay
 	var pts = lay["pts"]
 	road = PackedVector2Array()

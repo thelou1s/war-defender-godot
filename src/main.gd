@@ -60,8 +60,9 @@ func _ready() -> void:
 	cam.name = "Cam"
 	stack.view.add_child(cam)
 
-	var post := PostFx.new()
-	add_child(post)
+	if OS.get_environment("WD_CXWORLD") == "":
+		var post := PostFx.new()
+		add_child(post)
 
 	hud = HudScript.new()
 	add_child(hud)

@@ -55,6 +55,13 @@ var screen: TextureRect
 var size_px := Vector2(720, 450)
 var scale := Vector2(2, 2)
 
+## measured world: the reference renders 3D at exactly 640x360 and grades with the
+## HDR + bloom + 28-level dither chain of src/20-post.js (ported as CxPost)
+var measured := OS.get_environment("WD_CXWORLD") != ""
+var grade_gain := 3.0
+var bloom_chain: Dictionary = {}
+var measured_ready := false
+
 
 func _ready() -> void:
 	view = SubViewport.new()
@@ -105,8 +112,43 @@ func _ready() -> void:
 	screen_layer.add_child(screen)
 
 	get_viewport().size_changed.connect(_sync)
+	if measured:
+		_setup_measured()
 	_sync()
 
+
+## Swap in the reference's grading chain: 640x360 HDR 3D -> bloom -> grade -> up.
+func _setup_measured() -> void:
+	var key := CxWorld.last_key
+	grade_gain = float({"ashen": 3.0, "frost": 3.0, "fen": 2.8, "ember": 2.8, "dunes": 2.8}.get(key, 2.8)) \
+		* float(CxBiomes.for_index(CxWorld.last_index).get("expo", 1.0))
+	CxPost.bright_thr = Vector2(1.1, 1.6)
+	CxPost.bloom_spread = CxPost.spread_for(key)
+	CxPost.bloom_gain = Vector2(0.35, 0.5)
+	bloom_chain = CxPost.build_bloom_chain(self, view.get_texture(), Vector2(640, 360))
+
+	var gsh := Shader.new()
+	gsh.code = CxPost.SHADER
+	var gm := ShaderMaterial.new()
+	gm.shader = gsh
+	gm.set_shader_parameter("src", view.get_texture())
+	gm.set_shader_parameter("gain", grade_gain)
+	gm.set_shader_parameter("sat", 0.92)
+	gm.set_shader_parameter("vig_amt", 0.55)
+	gm.set_shader_parameter("gamma_mode", 0.0)
+	if bloom_chain.has("a"):
+		gm.set_shader_parameter("bloom", bloom_chain["a"])
+		gm.set_shader_parameter("bloom_b", bloom_chain["b"])
+		gm.set_shader_parameter("bloom_on", 1.0)
+		gm.set_shader_parameter("bloom_b_on", 1.0)
+		gm.set_shader_parameter("bloom_gain", CxPost.bloom_gain)
+	grade_mat = gm
+	grade_rect.material = gm
+	view.use_hdr_2d = true
+	var rs := Rect2(Vector2.ZERO, get_viewport().get_visible_rect().size)
+	screen.material = CxPost.up_material(grade.get_texture(), Vector2(640, 360), rs.size, 0.0, 1.0)
+	measured_ready = true
+	print("B3 measured post gain=%.2f spread=%.2f" % [grade_gain, CxPost.bloom_spread])
 
 ## Root-viewport (HUD) pixels -> low-res 3D pixels.
 func to_view(p: Vector2) -> Vector2:
@@ -119,6 +161,15 @@ func to_screen(p: Vector2) -> Vector2:
 
 
 func _sync() -> void:
+	if measured:
+		var r2 := Vector2(get_viewport().get_visible_rect().size)
+		size_px = Vector2(640, 360)
+		scale = Vector2(maxf(r2.x, 8.0) / 640.0, maxf(r2.y, 8.0) / 360.0)
+		view.size = Vector2i(640, 360)
+		grade.size = Vector2i(640, 360)
+		if measured_ready:
+			screen.material = CxPost.up_material(grade.get_texture(), Vector2(640, 360), r2, 0.0, 1.0)
+		return
 	var rs := Vector2(get_viewport().get_visible_rect().size)
 	var w := maxf(8.0, rs.x)
 	var h := maxf(8.0, rs.y)

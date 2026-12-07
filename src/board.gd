@@ -47,6 +47,7 @@ func build(p_layout, p_biome: Dictionary, level: int) -> void:
 			var c: Color = env2.ambient_light_color
 			env2.ambient_light_color = Color(clampf(c.r * warm * 1.15, 0.0, 1.0), c.g, clampf(c.b / warm / 1.15, 0.0, 1.0))
 		CxScene.beacon_light(_stage, L.field, 0.6, true)
+		CxScene.fires(_stage, L.field)
 		CxScene.env_glows(_stage, L.field, 0.2)
 	else:
 		_setup_env()
