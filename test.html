@@ -1,0 +1,81 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>war-defender 复刻 · 临时测试报告 2026-12-07 10:39:31</title>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--fg:#e8e4da;--dim:#9c968a;--hi:#e3b341;--ok:#5fb37a;--bad:#d9756b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 -apple-system,"Hiragino Sans GB","PingFang SC",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:24px;margin:0 0 6px;letter-spacing:.5px}
+h2{font-size:18px;margin:34px 0 12px;padding-left:10px;border-left:3px solid var(--hi)}
+.sub{color:var(--dim);font-size:13px;margin-bottom:22px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);border-radius:8px;overflow:hidden}
+th,td{padding:9px 11px;text-align:left;vertical-align:top;border-bottom:1px solid #23262f}
+th{background:#1d212a;color:var(--hi);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:#cfc7b4;word-break:break-all}
+.shot{background:var(--card);border-radius:10px;margin:14px 0 22px;overflow:hidden}
+.shot img{width:100%;display:block}
+.shot .meta{padding:12px 14px}
+.shot .t{font-weight:600;color:var(--fg)}
+.shot .d{color:var(--dim);font-size:13px;margin-top:4px}
+.kv{color:var(--dim);font-size:12.5px;margin-top:7px}
+.ok{color:var(--ok)} .bad{color:var(--bad)} .hi{color:var(--hi)}
+ul{margin:8px 0 0 18px;padding:0} li{margin:4px 0}
+.note{background:#1b1e26;border-left:3px solid var(--bad);padding:12px 14px;border-radius:6px;margin:12px 0;font-size:13.5px}
+</style></head><body><div class="wrap">
+<h1>war-defender 复刻 · 临时测试报告</h1>
+<div class="sub">生成时间 2026-12-07 10:39:31 · 主机 Apple M1 · 4.7.2.stable.official.ed1daf0bf · 报告文件 <span class="mono">/Users/luis/AIProjects/war-defender-codex/test.html</span></div>
+
+<h2>1 · 项目绝对路径</h2><table><tr><th>角色</th><th>绝对路径</th><th>说明</th></tr>
+<tr><td>参考工程（只读，一个字节都没改）</td><td class='mono'>/Users/luis/AIProjects/WarDefender</td><td>three.js r170 + 原生 JS，~6k 行；本轮所有指标的真值来源</td></tr>
+<tr><td>度量工程（codex 版）</td><td class='mono'>/Users/luis/AIProjects/war-defender-codex</td><td>Godot 4.7；L0–L5 度量闭环 + A.1–A.3 + B1–B3 全部提交在此</td></tr>
+<tr><td>可玩版（deepseek 版）</td><td class='mono'>/Users/luis/Godot/war-defender</td><td>Godot 4.7；1057 行游戏逻辑 + 592 行 HUD + 679 行 rig，WD_CXWORLD=1 接入度量世界</td></tr>
+<tr><td>参考帧目录</td><td class='mono'>/Users/luis/AIProjects/war-defender-codex/docs/ref</td><td>5 群系 × f1/f120/f300，1280×720</td></tr>
+<tr><td>候选帧目录</td><td class='mono'>/Users/luis/AIProjects/war-defender-codex/docs/cand</td><td>run_matrix 产出，与参考帧同机位同尺寸</td></tr>
+<tr><td>指标 JSON</td><td class='mono'>/Users/luis/AIProjects/war-defender-codex/docs/metrics</td><td>compare.py 冻结实现：MAE/PSNR/SSIM(luma 11×11 σ1.5)/IoU(Otsu)/CIEDE2000</td></tr>
+<tr><td>渲染装配（唯一权威）</td><td class='mono'>/Users/luis/AIProjects/war-defender-codex/src/war_view.gd</td><td>游戏与工具都应走它；当前仍与 board_shot 分叉</td></tr>
+<tr><td>工具：单帧渲染</td><td class='mono'>/Users/luis/AIProjects/war-defender-codex/tools/board_shot.gd</td><td>注意 --seed 收的是**游戏 seed**（内部 +1 = 棋盘 seed）</td></tr>
+<tr><td>工具：矩阵跑分</td><td class='mono'>/Users/luis/AIProjects/war-defender-codex/tools/run_matrix.py</td><td>权威路径：抓候选→比对→写 summary</td></tr>
+<tr><td>工具：指标实现</td><td class='mono'>/Users/luis/AIProjects/war-defender-codex/tools/compare.py</td><td>只用 /usr/bin/python3（系统 python 才有 PIL）</td></tr>
+</table>
+<h2>2 · 截图 / 成图（含时间与说明）</h2>
+<div class="shot"><img src="docs/test/ref_ashen_f1.png" alt="参考端成图（ashen / f1 / seed 1234→棋盘 1235 / 1280×720）">
+<div class="meta"><div class="t">参考端成图（ashen / f1 / seed 1234→棋盘 1235 / 1280×720）</div><div class="d">浏览器 CDP 录制：three.js 前向渲染 + 640×360 上采样 + 28 级 Bayer 抖动。这是全部指标的基准。</div>
+<div class="kv">时间 <span class="hi">2026-12-07 10:39:03</span> · 1280x720 · 1935 KB · md5 <span class="mono">9a7b1efaf34bb2c6</span> · 文件 <span class="mono">/Users/luis/AIProjects/war-defender-codex/docs/test/ref_ashen_f1.png</span></div></div></div>
+<div class="shot"><img src="docs/test/cand_ashen_f1.png" alt="候选帧 · war_view（游戏/度量回路当前路径）">
+<div class="meta"><div class="t">候选帧 · war_view（游戏/度量回路当前路径）</div><div class="d">src/war_view.gd 装配；相机三项与工具路径逐位相同，但 soup 规模不同。</div>
+<div class="kv">时间 <span class="hi">2026-12-07 10:39:03</span> · 1280x720 · 217 KB · md5 <span class="mono">eded5871ab62bcaa</span> · 文件 <span class="mono">/Users/luis/AIProjects/war-defender-codex/docs/test/cand_ashen_f1.png</span></div></div></div>
+<div class="shot"><img src="docs/test/codex_measured.webp" alt="度量工程运行截图（WD_CXWORLD=1，可玩）">
+<div class="meta"><div class="t">度量工程运行截图（WD_CXWORLD=1，可玩）</div><div class="d">度量世界 + 参考相机/灯光/后处理；HUD 为参考像素 HUD（A.3）。画面偏蓝即已知 B +0.083 差。</div>
+<div class="kv">时间 <span class="hi">2026-12-07 10:39:03</span> · 1400x799 · 204 KB · md5 <span class="mono">a2f25afc9803bd7e</span> · 文件 <span class="mono">/Users/luis/AIProjects/war-defender-codex/docs/test/codex_measured.webp</span></div></div></div>
+<div class="shot"><img src="docs/test/codex_stub.webp" alt="度量工程运行截图（不设 WD_CXWORLD，旧 stub 棋盘）">
+<div class="meta"><div class="t">度量工程运行截图（不设 WD_CXWORLD，旧 stub 棋盘）</div><div class="d">对照组：证明 measured 开关确实切换了两套装配，stub 只有道路+台座。</div>
+<div class="kv">时间 <span class="hi">2026-12-07 10:38:24</span> · 1400x799 · 117 KB · md5 <span class="mono">d3879cfbd8ac6e6f</span> · 文件 <span class="mono">/Users/luis/AIProjects/war-defender-codex/docs/test/codex_stub.webp</span></div></div></div>
+<div class="shot"><img src="docs/test/game_measured.webp" alt="可玩版（deepseek 版）运行截图（WD_CXWORLD=1）">
+<div class="meta"><div class="t">可玩版（deepseek 版）运行截图（WD_CXWORLD=1）</div><div class="d">完整玩法（怪物/塔/AI 指挥）跑在度量布局上；地形改用参考网格，塔与怪仍用原 rig。</div>
+<div class="kv">时间 <span class="hi">2026-12-07 10:38:24</span> · 1400x799 · 253 KB · md5 <span class="mono">379946915509501f</span> · 文件 <span class="mono">/Users/luis/AIProjects/war-defender-codex/docs/test/game_measured.webp</span></div></div></div>
+<h2>3 · 指标（ashen · f1 · 1280×720 · seed 1234）</h2>
+<table><tr><th>路径</th><th>PSNR ↑</th><th>SSIM ↑</th><th>MAE ↓</th><th>ΔE00 ↓</th><th>结论</th></tr>
+<tr><td>参考 ref（自身）</td><td>∞</td><td>1.0000</td><td>0</td><td>0</td><td>真值</td></tr>
+<tr><td>board_shot（工具，E226 标定）</td><td class="ok">18.936</td><td class="ok">0.4458</td><td>17.60</td><td>8.63</td><td>历史基线复现</td></tr>
+<tr><td>war_view（游戏/度量回路）</td><td class="bad">16.504</td><td class="bad">0.3513</td><td>23.04</td><td>9.51</td><td>差 2.432 dB</td></tr>
+</table>
+<div class="note">两条路径的 <code>cam.position / cam.size / vp.size / keep_aspect</code> 逐位相同，
+两图整像素平移搜索最优解 dx=dy=0；差异来自 <b>soup 规模不同</b>：
+war_view terrain=87135 / props=127425 / struct=10608 / water=729，
+board_shot terrain=83004 / water=777 ⇒ 同一份 WarField 被两段装配各自增删。</div>
+<h2>4 · 本轮要点</h2><ul>
+<li><b class="ok">已修</b>：<code>board_shot</code> 在 commit <code>7cd3a9e</code> 被写坏（<code>_dump_lights</code> 插进 <code>_go</code> 中间吞掉 36 行，Parse Error）→ 复原 <code>7cd3a9e~1</code>。</li>
+<li><b class="ok">已修</b>：<code>main.gd</code> 的 <code>const USE_MEASURED := true</code> 会把度量回路改道 → <code>use_measured = WD_CXWORLD != "" or test_mode</code>。</li>
+<li><b class="ok">已修</b>：<code>main.gd:234/359</code> 每帧用自身 <code>CAM_*</code> 重摆相机，覆盖 <code>war_view</code> 的标定相机（两个 Camera3D）→ 加 <code>not use_measured</code> 守卫；<code>war_view</code> 的 <code>cam_place(cam, 0.4)</code> 改为形参默认 −1.3。</li>
+<li><b class="hi">纠正</b>：<code>board_shot --seed</code> 收的是<b>游戏 seed</b>（内部 +1 = 棋盘 seed）。今天早些时候我用 <code>--seed 1235</code> 量到的 15.798 是<b>另一块棋盘</b>，作废；<code>--seed 1234</code> 复现 <b>18.936</b>，与历史 18.934 一致。</li>
+<li><b class="bad">否证</b>：火焰层（+火焰 −0.384 dB）、曝光 2.8（−3.05 dB）——均已回滚，`docs/a2_diag.md` 有记录。</li>
+<li><b class="hi">待办</b>：把 <code>war_view</code> 与 <code>board_shot</code> 的装配统一成唯一一份（逐 pass 打点定位那 4131 / 48 个顶点），之后才做 L3 空间光分布。</li>
+</ul>
+<h2>5 · 复现命令</h2><table><tr><th>目的</th><th>命令</th></tr>
+<tr><td>跑一次矩阵（ashen f1）</td><td class="mono">cd /Users/luis/AIProjects/war-defender-codex && /usr/bin/python3 tools/run_matrix.py --biomes ashen --frames 1 --only cand --label t && /usr/bin/python3 tools/run_matrix.py --biomes ashen --frames 1 --only measure --label t</td></tr>
+<tr><td>工具单帧（注意 seed 约定）</td><td class="mono">/opt/homebrew/bin/godot --path . --script tools/board_shot.gd -- --seed 1234 --biome 0 --out /tmp/bs.png</td></tr>
+<tr><td>度量为真（codex 版窗口）</td><td class="mono">WD_CXWORLD=1 /opt/homebrew/bin/godot --path /Users/luis/AIProjects/war-defender-codex --maximized</td></tr>
+<tr><td>可玩版窗口</td><td class="mono">WD_CXWORLD=1 /opt/homebrew/bin/godot --path /Users/luis/Godot/war-defender --maximized</td></tr>
+<tr><td>指标比对</td><td class="mono">/usr/bin/python3 tools/compare.py --ref docs/ref/ashen/f1.png --cand docs/cand/ashen/f1.png --json /tmp/m.json</td></tr>
+</table></div></body></html>
