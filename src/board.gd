@@ -10,7 +10,7 @@ const LayoutScript := preload("res://src/layout.gd")
 
 const BH := 18.0
 
-var L: WarLayout
+var L   ## WarLayout or CxWorld
 var biome: Dictionary
 var col: Dictionary
 var rng: WarRng
@@ -29,7 +29,7 @@ var _wind_mat: ShaderMaterial = null
 var CxCount := 0
 var _puddles: Array = []
 
-func build(p_layout: WarLayout, p_biome: Dictionary, level: int) -> void:
+func build(p_layout, p_biome: Dictionary, level: int) -> void:
 	L = p_layout
 	biome = p_biome
 	col = biome["col"]
@@ -172,8 +172,8 @@ func _build_terrain() -> void:
 		for i in range(n + 1):
 			var x := -BH + float(i) * res
 			var z := -BH + float(j) * res
-			var hx := L.height(x + 0.6, z) - L.height(x - 0.6, z)
-			var hz := L.height(x, z + 0.6) - L.height(x, z - 0.6)
+			var hx: float = L.height(x + 0.6, z) - L.height(x - 0.6, z)
+			var hz: float = L.height(x, z + 0.6) - L.height(x, z - 0.6)
 			var slope := sqrt(hx * hx + hz * hz)
 			vcols[j * (n + 1) + i] = _terr_col(x, z, slope * 2.2)
 	for j in n:
@@ -246,7 +246,7 @@ func _build_skirt(n: int, verts: PackedVector3Array, res: float) -> void:
 
 func _build_road() -> void:
 	var g := Geo.new()
-	var n := L.road.size()
+	var n: int = L.road.size()
 	var step := 3
 	var prev: PackedVector3Array = PackedVector3Array()
 	for i in range(n):
@@ -357,9 +357,9 @@ func _build_bridge(g, lvl: float) -> void:
 	var s: float = L.stream_cross
 	if s <= 0.0:
 		return
-	var p := L.pos_at(s)
-	var d := L.dir_at(s)
-	var nrm := L.normal_at(s)
+	var p: Vector2 = L.pos_at(s)
+	var d: Vector2 = L.dir_at(s)
+	var nrm: Vector2 = L.normal_at(s)
 	for k in 7:
 		var t := (float(k) / 6.0 - 0.5) * 4.6
 		var c := p + d * t
@@ -1061,7 +1061,7 @@ func _build_gate() -> void:
 	g.box(Vector3(gp.x, 3.1, gp.z), Vector3(3.9, 0.34, 0.5), col["stoneL"], basis)
 	g.box(Vector3(gp.x, 3.42, gp.z), Vector3(3.3, 0.22, 0.4), col["stone"], basis)
 	# fortress wall running along the board edge either side of the gate
-	var wall_y := L.height(gp.x, gp.z)
+	var wall_y: float = L.height(gp.x, gp.z)
 	for side in [-1.0, 1.0]:
 		var segs := 5
 		for k in segs:

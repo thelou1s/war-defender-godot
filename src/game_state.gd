@@ -5,6 +5,7 @@ extends Node
 const U := preload("res://src/util.gd")
 const RNGSCRIPT := preload("res://src/rng.gd")
 const LayoutScript := preload("res://src/layout.gd")
+const CxWorldScript := preload("res://src/cx_world.gd")
 const Biomes := preload("res://src/biomes.gd")
 const TD := preload("res://src/towers_data.gd")
 const MD := preload("res://src/monsters_data.gd")
@@ -34,7 +35,7 @@ var fx_root: Node3D
 var cam: Camera3D
 
 var board: Node3D
-var layout: WarLayout
+var layout   ## WarLayout (procedural) or CxWorld (measured, WD_CXWORLD=1)
 var biome: Dictionary
 var fx
 var rng: WarRng
@@ -126,7 +127,12 @@ func _clear_units() -> void:
 
 func _build_level() -> void:
 	biome = Biomes.get_biome(level)
-	layout = LayoutScript.new(int(rng.next() * 100000.0) + level * 7919 + 11, biome)
+	var lseed := int(rng.next() * 100000.0) + level * 7919 + 11
+	# WD_CXWORLD=1 swaps the procedurally-drawn board for the measured world
+	if OS.get_environment("WD_CXWORLD") != "":
+		layout = CxWorldScript.new(1235 + level, biome)
+	else:
+		layout = LayoutScript.new(lseed, biome)
 	if board != null and is_instance_valid(board):
 		board.clear()
 		board.queue_free()
