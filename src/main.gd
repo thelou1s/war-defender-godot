@@ -56,6 +56,7 @@ func _ready() -> void:
 	stack.view.add_child(fx_root)
 
 	cam = CameraRig.new()
+	cam.measured = OS.get_environment("WD_CXWORLD") != ""
 	cam.name = "Cam"
 	stack.view.add_child(cam)
 

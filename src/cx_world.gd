@@ -1,3 +1,4 @@
+class_name CxWorld
 extends RefCounted
 ## Adapter: expose the deepseek build's `layout` API (src/layout.gd) on top of the
 ## measured world (CxField / CxLayout, ported from the reference engine).

@@ -9,6 +9,12 @@ var dist_target := 79.0
 var shake := 0.0
 var t := 0.0
 var zoom_out := 0.0
+## measured world: the reference camera is ORTHOGRAPHIC (src/20-post.js:44) with
+## base height 27, yaw 45 deg, elev 38 deg, distance 90, focus y = CAM.y (0.4)
+var measured := false
+const REF_SIZE := 27.0
+const REF_DIST := 90.0
+const REF_ELEV := 0.66323
 
 func _ready() -> void:
 	fov = 34.0
@@ -33,6 +39,20 @@ func tick(dt: float, want_focus: Vector3, want_out: float) -> void:
 		sin(t * 47.0 + 1.3) * shake * 0.4,
 		cos(t * 53.0) * shake * 0.5
 	)
+	if measured:
+		# same framing as the metric loop: ortho height 27 * zoom, distance 90
+		projection = PROJECTION_ORTHOGONAL
+		# the game's low-res view is ~3:2, the reference's is 16:9 with 48 world
+		# units across; pin the *width* so the framing matches regardless of aspect
+		keep_aspect = KEEP_WIDTH
+		size = 48.0 * (dist / 79.0) * (1.0 + zoom_out * 0.16)
+		near = 1.0
+		far = 220.0
+		var centre := Vector3(0.0, 0.4, 0.0)
+		var d2 := Vector3(sin(PI * 0.25) * cos(REF_ELEV), sin(REF_ELEV), cos(PI * 0.25) * cos(REF_ELEV))
+		global_position = centre + d2 * REF_DIST + wob
+		look_at(centre + wob * 0.4, Vector3.UP)
+		return
 	var dir := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
 	global_position = focus + dir * dist + wob
 	look_at(focus + wob * 0.4, Vector3.UP)

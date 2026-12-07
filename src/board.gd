@@ -37,16 +37,90 @@ func build(p_layout, p_biome: Dictionary, level: int) -> void:
 	_stage = Node3D.new()
 	_stage.name = "Stage"
 	add_child(_stage)
-	_setup_env()
-	_setup_lights()
-	_build_terrain()
-	_build_road()
-	_build_stream()
-	_build_props()
-	_build_pads()
-	_build_gate()
-	_build_beacon()
-	_build_weather()
+	if L is CxWorld:
+		# the measured rig brings its own WorldEnvironment + 2 directional + point lights
+		var rig: Dictionary = CxScene.build(_stage, L.field)
+		var env2: Environment = rig["env"]
+		env2.tonemap_exposure = 1.0
+		var warm := CxScene.warm_for(String(L.field.bio.get("key", "ashen")))
+		if absf(warm - 1.0) > 0.001:
+			var c: Color = env2.ambient_light_color
+			env2.ambient_light_color = Color(clampf(c.r * warm * 1.15, 0.0, 1.0), c.g, clampf(c.b / warm / 1.15, 0.0, 1.0))
+		CxScene.beacon_light(_stage, L.field, 0.6, true)
+		CxScene.env_glows(_stage, L.field, 0.2)
+	else:
+		_setup_env()
+		_setup_lights()
+	if L is CxWorld:
+		# B2: the measured world draws its own terrain / road / water / keep / props
+		_build_measured()
+	else:
+		_build_terrain()
+		_build_road()
+		_build_stream()
+		_build_props()
+		_build_pads()
+		_build_gate()
+		_build_beacon()
+		_build_weather()
+
+## Build the reference-exact board: terrain grid, road ribbon, water, keep and the
+## 370 scatter/dress records, all from the measured `CxField`. Mirrors the recipe
+## in the codex project's src/war_view.gd:30-120 (which the metric loop validated).
+func _build_measured() -> void:
+	var f: CxField = L.field
+	var key := String(f.bio.get("key", "ashen"))
+	CxGfx.emis_scale = 1.0
+	CxScene.fire_mul = 1.0
+	var S := CxTerrain.build(f)
+	var P: CxSoup = f.world_soup
+	var W := CxSoup.new()
+	CxWater.ponds(f, W)
+	CxWater.puddles(f, W)
+	CxWater.stream(f, W)
+	CxWater.warm_pass(f, W)
+
+	CxGfx.detail_gain = CxGfx.gain_for(key)
+	CxGfx.water_glow = CxScene.water_glow_for(key)
+	var mat := CxGfx.material()
+	var pm := CxGfx.material(false)
+	var wind := float(CxBiomes.for_index(f.index).get("wind", 1.0))
+	var ccfg := CxScene.cover_for(key)
+	var cv: Vector4 = ccfg["c"]
+	for m in [mat, pm]:
+		var sm := m as ShaderMaterial
+		sm.set_shader_parameter("wind", wind)
+		sm.set_shader_parameter("detail_gain", CxGfx.detail_gain)
+		sm.set_shader_parameter("spec_scale", CxGfx.spec_scale)
+		sm.set_shader_parameter("tex_k", CxGfx.tex_k_mul)
+		sm.set_shader_parameter("emis_scale", CxGfx.emis_scale)
+		sm.set_shader_parameter("u_cover", Vector4(cv.x, cv.y * CxGfx.cover_y_mul, cv.z * CxGfx.cover_z_mul, cv.w))
+		sm.set_shader_parameter("u_cover_col", (ccfg["cc"] as Color) * CxGfx.cover_col_mul)
+		sm.set_shader_parameter("cover_keep", CxGfx.cover_keep_mul)
+		sm.set_shader_parameter("cover_tex", CxGfx.cover_tex_mul)
+		sm.set_shader_parameter("u_cover_p", ccfg["cp"])
+
+	var mi := MeshInstance3D.new(); mi.name = "Terrain"
+	mi.mesh = S.to_mesh(); mi.material_override = mat; _stage.add_child(mi)
+	if P != null and P.pos.size() > 0:
+		var pmi := MeshInstance3D.new(); pmi.name = "Props"
+		pmi.mesh = P.to_mesh(); pmi.material_override = pm; _stage.add_child(pmi)
+	if f.struct_soup != null and f.struct_soup.pos.size() > 0:
+		var smi := MeshInstance3D.new(); smi.name = "Structures"
+		smi.mesh = f.struct_soup.to_mesh(); smi.material_override = pm; _stage.add_child(smi)
+	if W.pos.size() > 0:
+		var wmi := MeshInstance3D.new(); wmi.name = "Water"
+		wmi.mesh = W.to_mesh()
+		var wcfg := CxScene.water_for(key)
+		var wmat := CxGfx.material(true) as ShaderMaterial
+		wmat.set_shader_parameter("is_water", true)
+		wmat.set_shader_parameter("wat", wcfg["wat"])
+		wmat.set_shader_parameter("watA", wcfg["a"])
+		wmat.set_shader_parameter("watB", wcfg["b"])
+		wmat.set_shader_parameter("water_glow", CxGfx.water_glow)
+		wmi.material_override = wmat
+		_stage.add_child(wmi)
+	print("B2 terrain=%d props=%d struct=%d water=%d" % [S.pos.size(), P.pos.size() if P else 0, f.struct_soup.pos.size() if f.struct_soup else 0, W.pos.size()])
 
 func clear() -> void:
 	if _stage != null:
