@@ -81,6 +81,9 @@ func _ready() -> void:
 	grade.msaa_2d = Viewport.MSAA_DISABLED
 	grade.transparent_bg = false
 	grade.handle_input_locally = false
+	# the reference's bloom runs on the HDR 3D pass; an 8-bit grade target would
+	# clip every emissive (lava/flame) straight to white before the up-pass
+	grade.use_hdr_2d = true
 	add_child(grade)
 
 	grade_mat = ShaderMaterial.new()
