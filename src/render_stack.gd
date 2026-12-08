@@ -57,7 +57,7 @@ var scale := Vector2(2, 2)
 
 ## measured world: the reference renders 3D at exactly 640x360 and grades with the
 ## HDR + bloom + 28-level dither chain of src/20-post.js (ported as CxPost)
-var measured := OS.get_environment("WD_CXWORLD") != ""
+var measured := CxMode.measured()
 var grade_gain := 3.0
 var bloom_chain: Dictionary = {}
 var measured_ready := false

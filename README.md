@@ -145,3 +145,20 @@ assets/happy1.mp3        BGM（来自原项目 media/）
 HUD 走的是完全不同的分辨率：它是 `CanvasLayer` 下的普通 Control，按窗口尺寸绘制的矢量文字与矩形，因此文字始终锐利——和原作"3D 像素化 + HUD 全分辨率"的混合观感一致。
 
 ![战斗](docs/shot_wave.png)
+
+## 运行模式（默认 = 度量世界）
+
+游戏**默认就用度量工程那套世界**（参考口径的地形/道具/城墙/灯光/后处理），
+在 Godot 里直接「运行」即可，不需要任何环境变量。
+
+| 想要 | 做法 |
+|---|---|
+| 度量世界（默认） | 直接运行，或 `godot --path .` |
+| 旧的程序化棋盘（回退） | `godot --path . -- --procedural`，或 `WD_CXWORLD=0` |
+| 显式打开 | `godot --path . -- --cxworld` |
+
+开关在 `src/cx_mode.gd::CxMode.measured()`；棋盘 seed 由 `CxMode.board_seed(level)` 给出
+（固定 1234 = 参考帧录制用的 seed，`CxField.build` 自己会 `*9176+11`）。
+
+注意：`class_name CxMode` 新增后需要刷新类索引 ——
+`godot --headless --editor --quit`，否则运行时报 `Identifier "CxMode" not declared`。

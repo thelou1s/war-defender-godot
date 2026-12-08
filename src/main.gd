@@ -56,11 +56,11 @@ func _ready() -> void:
 	stack.view.add_child(fx_root)
 
 	cam = CameraRig.new()
-	cam.measured = OS.get_environment("WD_CXWORLD") != ""
+	cam.measured = CxMode.measured()
 	cam.name = "Cam"
 	stack.view.add_child(cam)
 
-	if OS.get_environment("WD_CXWORLD") == "":
+	if not CxMode.measured():
 		var post := PostFx.new()
 		add_child(post)
 

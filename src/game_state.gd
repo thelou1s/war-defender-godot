@@ -35,7 +35,7 @@ var fx_root: Node3D
 var cam: Camera3D
 
 var board: Node3D
-var layout   ## WarLayout (procedural) or CxWorld (measured, WD_CXWORLD=1)
+var layout   ## WarLayout (procedural) or CxWorld (measured; CxMode.measured())
 var biome: Dictionary
 var fx
 var rng: WarRng
@@ -128,9 +128,11 @@ func _clear_units() -> void:
 func _build_level() -> void:
 	biome = Biomes.get_biome(level)
 	var lseed := int(rng.next() * 100000.0) + level * 7919 + 11
-	# WD_CXWORLD=1 swaps the procedurally-drawn board for the measured world
-	if OS.get_environment("WD_CXWORLD") != "":
-		layout = CxWorldScript.new(1235 + level, biome)
+	# the measured world is the default now (CxMode); `--procedural` restores the old board
+	if CxMode.measured():
+		# A.1: pass the **game** seed (CxField.build seeds `seed*9176+11` itself);
+		# `1235 + level` was the reference's boardSeed and built a different board.
+		layout = CxWorldScript.new(CxMode.board_seed(level), biome)
 	else:
 		layout = LayoutScript.new(lseed, biome)
 	if board != null and is_instance_valid(board):

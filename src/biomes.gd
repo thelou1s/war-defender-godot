@@ -12,7 +12,7 @@ static func _c(d: Dictionary) -> Dictionary:
 
 static var DATA: Array = [
 	{
-		"key": "ashen", "name": "灰烬隘口",
+		"key": "ashen", "index": 0, "name": "灰烬隘口",
 		"col": _c({
 			"stone": 0x767b88, "stoneD": 0x4c505c, "stoneL": 0x9499a4, "earth": 0x54473c,
 			"earthD": 0x352d27, "grass": 0x55583f, "grassD": 0x3f4231, "moss": 0x48553a,
@@ -35,7 +35,7 @@ static var DATA: Array = [
 		"trees": [["tree", 9, 2.4, 4.4], ["charred", 4, 3.0, 5.2]], "stumps": 6, "rocks": 70, "tufts": 320, "webs": 4,
 	},
 	{
-		"key": "frost", "name": "霜落原",
+		"key": "frost", "index": 1, "name": "霜落原",
 		"col": _c({
 			"stone": 0x6f7b90, "stoneD": 0x454e60, "stoneL": 0x9aa7b8, "earth": 0x4b4a50,
 			"earthD": 0x2f3038, "grass": 0x5a6068, "grassD": 0x40454e, "moss": 0x55606a,
@@ -58,7 +58,7 @@ static var DATA: Array = [
 		"trees": [["pine", 17, 2.8, 5.4], ["tree", 4, 2.6, 4.2]], "stumps": 4, "rocks": 52, "tufts": 110, "webs": 0,
 	},
 	{
-		"key": "fen", "name": "腐泥沼泽",
+		"key": "fen", "index": 2, "name": "腐泥沼泽",
 		"col": _c({
 			"stone": 0x5c6858, "stoneD": 0x384234, "stoneL": 0x84907a, "earth": 0x3b3a28,
 			"earthD": 0x24261a, "grass": 0x40582c, "grassD": 0x2c3e22, "moss": 0x4c682e,
@@ -81,7 +81,7 @@ static var DATA: Array = [
 		"trees": [["willow", 9, 3.0, 4.6], ["tree", 5, 2.6, 4.4]], "stumps": 8, "rocks": 42, "tufts": 420, "webs": 3,
 	},
 	{
-		"key": "ember", "name": "余烬裂谷",
+		"key": "ember", "index": 3, "name": "余烬裂谷",
 		"col": _c({
 			"stone": 0x403c42, "stoneD": 0x242228, "stoneL": 0x5e5a62, "earth": 0x2e2728,
 			"earthD": 0x1c1819, "grass": 0x3a2f2c, "grassD": 0x261e1c, "moss": 0x3a3230,
@@ -104,7 +104,7 @@ static var DATA: Array = [
 		"trees": [["charred", 11, 2.6, 4.4]], "stumps": 4, "rocks": 80, "tufts": 40, "webs": 0,
 	},
 	{
-		"key": "dunes", "name": "暮色台地",
+		"key": "dunes", "index": 4, "name": "暮色台地",
 		"col": _c({
 			"stone": 0xb08e6c, "stoneD": 0x7a5c48, "stoneL": 0xd4b48c, "earth": 0xa88c66,
 			"earthD": 0x7c6448, "grass": 0xbca27a, "grassD": 0x927856, "moss": 0x7a7444,
